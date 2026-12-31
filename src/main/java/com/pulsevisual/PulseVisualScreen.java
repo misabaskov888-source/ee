@@ -1,11 +1,10 @@
 
 package com.pulsevisual.client;
 
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
-
-import java.util.List;
 
 public class PulseVisualScreen extends Screen {
 
@@ -74,8 +73,12 @@ public class PulseVisualScreen extends Screen {
     }
 
     @Override
-    public void render(DrawContext ctx, int mouseX,
-                       int mouseY, float delta) {
+    public void render(
+        DrawContext ctx,
+        int mouseX,
+        int mouseY,
+        float delta
+    ) {
 
         ctx.fill(0, 0, width, height, 0xB9000715);
 
@@ -89,26 +92,43 @@ public class PulseVisualScreen extends Screen {
         int rightX = panelX + leftW + 10;
 
         // Main background
-        ctx.fill(panelX, panelY,
-            panelX + panelW, panelY + panelH, BG);
+        ctx.fill(
+            panelX, panelY,
+            panelX + panelW, panelY + panelH,
+            BG
+        );
 
-        ctx.fill(panelX, panelY,
-            panelX + panelW, panelY + 3, BLUE);
+        ctx.fill(
+            panelX, panelY,
+            panelX + panelW, panelY + 3,
+            BLUE
+        );
 
         // Left panel
-        ctx.fill(panelX + 8, panelY + 10,
-            panelX + leftW, panelY + panelH - 10, PANEL);
+        ctx.fill(
+            panelX + 8, panelY + 10,
+            panelX + leftW, panelY + panelH - 10,
+            PANEL
+        );
 
-        ctx.drawText(textRenderer,
-            "PULSE  /  MENU",
-            panelX + 18, panelY + 20, WHITE, true);
+        ctx.drawText(
+            textRenderer,
+            "PULSE / MENU",
+            panelX + 18,
+            panelY + 20,
+            WHITE,
+            true
+        );
 
-        // Left tabs
-        drawButton(ctx, panelX + 14, panelY + 43,
-            78, 22, "Markers", leftTab == 0);
+        drawButton(
+            ctx, panelX + 14, panelY + 43,
+            78, 22, "Markers", leftTab == 0
+        );
 
-        drawButton(ctx, panelX + 98, panelY + 43,
-            85, 22, "Settings", leftTab == 1);
+        drawButton(
+            ctx, panelX + 98, panelY + 43,
+            85, 22, "Settings", leftTab == 1
+        );
 
         if (leftTab == 0) {
             renderMarkers(ctx, panelX + 18, panelY + 80);
@@ -119,51 +139,59 @@ public class PulseVisualScreen extends Screen {
         // Right panel
         int rightW = panelX + panelW - rightX - 8;
 
-        ctx.fill(rightX, panelY + 10,
-            rightX + rightW, panelY + panelH - 10, PANEL);
+        ctx.fill(
+            rightX, panelY + 10,
+            rightX + rightW, panelY + panelH - 10,
+            PANEL
+        );
 
-        // Category tabs
         int tabW = Math.max(48, (rightW - 20) / 3);
 
-        for (int i = 0; i < 3; i++) {
-            drawButton(ctx,
-                rightX + 10 + i * (tabW + 3),
-                panelY + 20,
-                tabW, 22,
+        // Category tabs
+        for (int i = 0; i < 6; i++) {
+            int row = i / 3;
+            int col = i % 3;
+
+            drawButton(
+                ctx,
+                rightX + 10 + col * (tabW + 3),
+                panelY + 20 + row * 26,
+                tabW,
+                22,
                 CATEGORIES[i],
-                category == i);
+                category == i
+            );
         }
 
-        // Second category row
-        for (int i = 3; i < CATEGORIES.length; i++) {
-            drawButton(ctx,
-                rightX + 10 + (i - 3) * (tabW + 3),
-                panelY + 46,
-                tabW, 22,
-                CATEGORIES[i],
-                category == i);
-        }
-
-        ctx.drawText(textRenderer,
+        ctx.drawText(
+            textRenderer,
             CATEGORIES[category],
-            rightX + 12, panelY + 79,
-            WHITE, true);
+            rightX + 12,
+            panelY + 79,
+            WHITE,
+            true
+        );
 
-        ctx.drawText(textRenderer,
+        ctx.drawText(
+            textRenderer,
             "Client settings",
-            rightX + 12, panelY + 92,
-            MUTED, false);
+            rightX + 12,
+            panelY + 92,
+            MUTED,
+            false
+        );
 
-        // Module list
+        // Modules
         String[] modules = MODULES[category];
 
         int availableH = panelH - 145;
         int rows = Math.max(1, availableH / 34);
-        int columns = 2;
-        int visible = rows * columns;
+        int visible = rows * 2;
 
-        int start = Math.min(scroll,
-            Math.max(0, modules.length - visible));
+        int start = Math.min(
+            scroll,
+            Math.max(0, modules.length - visible)
+        );
 
         int itemW = (rightW - 30) / 2;
 
@@ -178,124 +206,205 @@ public class PulseVisualScreen extends Screen {
             int x = rightX + 10 + col * (itemW + 6);
             int y = panelY + 112 + row * 34;
 
-            boolean enabled = PulseConfig.enabled(
-                CATEGORIES[category] + "." + modules[i]
+            String id = CATEGORIES[category] + "." + modules[i];
+
+            boolean enabled = PulseConfig.enabled(id);
+
+            ctx.fill(
+                x, y,
+                x + itemW, y + 28,
+                ITEM
             );
 
-            ctx.fill(x, y, x + itemW, y + 28, ITEM);
-
-            ctx.drawText(textRenderer,
+            ctx.drawText(
+                textRenderer,
                 modules[i],
-                x + 8, y + 10, WHITE, false);
+                x + 8,
+                y + 10,
+                WHITE,
+                false
+            );
 
-            drawToggle(ctx,
-                x + itemW - 31, y + 7, enabled);
+            drawToggle(
+                ctx,
+                x + itemW - 31,
+                y + 7,
+                enabled
+            );
         }
 
         // Footer
-        ctx.drawText(textRenderer,
+        ctx.drawText(
+            textRenderer,
             "by: cattemahedragrief",
             panelX + 15,
             panelY + panelH - 20,
-            BLUE, false);
+            BLUE,
+            false
+        );
 
         String server = "d1.volte.cloud:25597";
-        ctx.drawText(textRenderer,
+
+        ctx.drawText(
+            textRenderer,
             server,
-            panelX + panelW - textRenderer.getWidth(server) - 15,
+            panelX + panelW
+                - textRenderer.getWidth(server) - 15,
             panelY + panelH - 20,
-            BLUE, false);
+            BLUE,
+            false
+        );
     }
 
-    private void renderMarkers(DrawContext ctx, int x, int y) {
-        ctx.drawText(textRenderer,
+    private void renderMarkers(
+        DrawContext ctx,
+        int x,
+        int y
+    ) {
+
+        ctx.drawText(
+            textRenderer,
             "Marker list",
-            x, y, WHITE, true);
+            x, y, WHITE, true
+        );
 
         for (int i = 0; i < 3; i++) {
             int yy = y + 24 + i * 42;
 
-            ctx.fill(x, yy, x + 155, yy + 34, ITEM);
+            ctx.fill(
+                x, yy,
+                x + 155, yy + 34,
+                ITEM
+            );
 
-            ctx.drawText(textRenderer,
-                "◆  Marker " + (i + 1),
-                x + 8, yy + 7, WHITE, false);
+            ctx.drawText(
+                textRenderer,
+                "Marker " + (i + 1),
+                x + 8, yy + 7,
+                WHITE, false
+            );
 
-            ctx.drawText(textRenderer,
+            ctx.drawText(
+                textRenderer,
                 "Saved location",
-                x + 8, yy + 19, MUTED, false);
+                x + 8, yy + 19,
+                MUTED, false
+            );
         }
 
-        ctx.drawText(textRenderer,
+        ctx.drawText(
+            textRenderer,
             "Marker preview",
-            x, y + 160, MUTED, false);
+            x, y + 160,
+            MUTED, false
+        );
     }
 
-    private void renderSettings(DrawContext ctx, int x, int y) {
-        ctx.drawText(textRenderer,
+    private void renderSettings(
+        DrawContext ctx,
+        int x,
+        int y
+    ) {
+
+        ctx.drawText(
+            textRenderer,
             "PULSE SETTINGS",
-            x, y, WHITE, true);
+            x, y, WHITE, true
+        );
 
-        ctx.drawText(textRenderer,
+        ctx.drawText(
+            textRenderer,
             "Version: 1.0.0",
-            x, y + 28, MUTED, false);
+            x, y + 28, MUTED, false
+        );
 
-        ctx.drawText(textRenderer,
+        ctx.drawText(
+            textRenderer,
             "Minecraft: 1.21.11",
-            x, y + 46, MUTED, false);
+            x, y + 46, MUTED, false
+        );
 
-        ctx.drawText(textRenderer,
+        ctx.drawText(
+            textRenderer,
             "Menu key: RIGHT SHIFT",
-            x, y + 64, MUTED, false);
+            x, y + 64, MUTED, false
+        );
 
-        ctx.drawText(textRenderer,
+        ctx.drawText(
+            textRenderer,
             "Config: pulse-visual",
-            x, y + 82, MUTED, false);
+            x, y + 82, MUTED, false
+        );
     }
 
-    private void drawButton(DrawContext ctx,
-                            int x, int y,
-                            int w, int h,
-                            String label,
-                            boolean selected) {
+    private void drawButton(
+        DrawContext ctx,
+        int x,
+        int y,
+        int w,
+        int h,
+        String label,
+        boolean selected
+    ) {
 
-        ctx.fill(x, y, x + w, y + h,
-            selected ? 0xFF155C91 : ITEM);
+        ctx.fill(
+            x, y,
+            x + w, y + h,
+            selected ? 0xFF155C91 : ITEM
+        );
 
         if (selected) {
-            ctx.fill(x, y, x + 2, y + h, BLUE);
+            ctx.fill(
+                x, y,
+                x + 2, y + h,
+                BLUE
+            );
         }
 
         int textW = textRenderer.getWidth(label);
 
-        ctx.drawText(textRenderer,
+        ctx.drawText(
+            textRenderer,
             label,
             x + (w - textW) / 2,
             y + 7,
-            WHITE, false);
+            WHITE,
+            false
+        );
     }
 
-    private void drawToggle(DrawContext ctx,
-                            int x, int y,
-                            boolean enabled) {
+    private void drawToggle(
+        DrawContext ctx,
+        int x,
+        int y,
+        boolean enabled
+    ) {
 
-        int color = enabled ? BLUE : 0xFF53647A;
-
-        ctx.fill(x, y, x + 27, y + 14, color);
+        ctx.fill(
+            x, y,
+            x + 27, y + 14,
+            enabled ? BLUE : 0xFF53647A
+        );
 
         int knobX = enabled ? x + 16 : x + 2;
 
-        ctx.fill(knobX, y + 2,
-            knobX + 10, y + 12, WHITE);
+        ctx.fill(
+            knobX, y + 2,
+            knobX + 10, y + 12,
+            WHITE
+        );
     }
 
+    // Minecraft 1.21.11 mouse API
     @Override
-    public boolean mouseClicked(double mouseX,
-                                double mouseY,
-                                int button) {
+    public boolean mouseClicked(Click click, boolean doubled) {
 
-        if (button != 0) return super.mouseClicked(
-            mouseX, mouseY, button);
+        if (click.button() != 0) {
+            return super.mouseClicked(click, doubled);
+        }
+
+        double mouseX = click.x();
+        double mouseY = click.y();
 
         int leftW = Math.min(205, panelW / 3);
         int rightX = panelX + leftW + 10;
@@ -306,12 +415,14 @@ public class PulseVisualScreen extends Screen {
 
             if (mouseX >= panelX + 14 &&
                 mouseX <= panelX + 92) {
+
                 leftTab = 0;
                 return true;
             }
 
             if (mouseX >= panelX + 98 &&
                 mouseX <= panelX + 183) {
+
                 leftTab = 1;
                 return true;
             }
@@ -320,8 +431,9 @@ public class PulseVisualScreen extends Screen {
         int rightW = panelX + panelW - rightX - 8;
         int tabW = Math.max(48, (rightW - 20) / 3);
 
-        // Category tabs
+        // Categories
         for (int i = 0; i < 6; i++) {
+
             int row = i / 3;
             int col = i % 3;
 
@@ -330,13 +442,14 @@ public class PulseVisualScreen extends Screen {
 
             if (mouseX >= x && mouseX <= x + tabW &&
                 mouseY >= y && mouseY <= y + 22) {
+
                 category = i;
                 scroll = 0;
                 return true;
             }
         }
 
-        // Module switches
+        // Module toggles
         int availableH = panelH - 145;
         int rows = Math.max(1, availableH / 34);
         int visible = rows * 2;
@@ -344,8 +457,10 @@ public class PulseVisualScreen extends Screen {
 
         String[] modules = MODULES[category];
 
-        int start = Math.min(scroll,
-            Math.max(0, modules.length - visible));
+        int start = Math.min(
+            scroll,
+            Math.max(0, modules.length - visible)
+        );
 
         for (int i = start;
              i < Math.min(modules.length, start + visible);
@@ -361,11 +476,12 @@ public class PulseVisualScreen extends Screen {
             if (mouseX >= x && mouseX <= x + itemW &&
                 mouseY >= y && mouseY <= y + 28) {
 
-                String id = CATEGORIES[category] +
-                    "." + modules[i];
+                String id = CATEGORIES[category] + "." + modules[i];
 
                 PulseConfig.setEnabled(
-                    id, !PulseConfig.enabled(id));
+                    id,
+                    !PulseConfig.enabled(id)
+                );
 
                 return true;
             }
@@ -375,20 +491,29 @@ public class PulseVisualScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX,
-                                 double mouseY,
-                                 double horizontal,
-                                 double vertical) {
+    public boolean mouseScrolled(
+        double mouseX,
+        double mouseY,
+        double horizontal,
+        double vertical
+    ) {
 
         int availableH = panelH - 145;
         int rows = Math.max(1, availableH / 34);
         int visible = rows * 2;
 
-        int max = Math.max(0,
-            MODULES[category].length - visible);
+        int max = Math.max(
+            0,
+            MODULES[category].length - visible
+        );
 
-        scroll = Math.max(0,
-            Math.min(max, scroll + (vertical < 0 ? 2 : -2)));
+        scroll = Math.max(
+            0,
+            Math.min(
+                max,
+                scroll + (vertical < 0 ? 2 : -2)
+            )
+        );
 
         return true;
     }
