@@ -1,275 +1,396 @@
+
 package com.pulsevisual.client;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
+import java.util.List;
+
 public class PulseVisualScreen extends Screen {
 
-    private static final int BLUE = 0xFF1677E8;
-    private static final int PANEL = 0xE8171D29;
-    private static final int PANEL_LIGHT = 0xFF202B3B;
+    private static final int BLUE = 0xFF16B9F5;
+    private static final int BG = 0xE8101728;
+    private static final int PANEL = 0xEE17243A;
+    private static final int ITEM = 0xFF263750;
+    private static final int WHITE = 0xFFFFFFFF;
+    private static final int MUTED = 0xFF91A9C5;
 
     private static final String[] CATEGORIES = {
-        "Visuals",
-        "HUD",
-        "Utilities",
-        "Cosmetics",
-        "Sounds",
-        "Animations"
+        "Visuals", "HUD", "Utilities",
+        "Cosmetics", "Sounds", "Animations"
     };
 
-    private static final String[] VISUALS = {
-        "Target ESP",
-        "Trails",
-        "Jump Circles",
-        "Hit Color",
-        "Block Overlay",
-        "Crosshair",
-        "Fullbright",
-        "No Hurt Cam",
-        "Arrow Nametag",
-        "Star Glow",
-        "Nebula",
-        "Aurora",
-        "Galaxy",
-        "Sunset",
-        "Lava"
+    private static final String[][] MODULES = {
+        {
+            "Aspect Ratio", "Crosshair",
+            "Full Bright", "Hitbox Customizer",
+            "Particles", "Target ESP",
+            "Trails", "Jump Circles",
+            "Hit Color", "Block Overlay",
+            "No Hurt Cam", "Arrow Nametag",
+            "Star Glow", "Nebula", "Aurora"
+        },
+        {
+            "Watermark", "Armor HUD",
+            "Inventory HUD", "Potions",
+            "Target HUD", "Keystrokes",
+            "Coordinates", "Hit Counter",
+            "Hotkeys", "Totem Bar",
+            "Cooldowns", "Effect Notify"
+        },
+        {
+            "Optimization", "Zoom",
+            "Free Look", "Item Scroller",
+            "Keybind Manager", "Command Safe",
+            "Auto Reconnect", "Chest Sorter"
+        },
+        {
+            "Emotes", "Capes",
+            "Phrases", "Graffiti"
+        },
+        {
+            "Custom Sounds", "Hit Sound",
+            "Block Sounds", "Death Sound"
+        },
+        {
+            "Swing Animation", "Viewmodel",
+            "Grip", "Chat Animation",
+            "Tab Animation", "Hotbar Animation"
+        }
     };
 
-    private int selectedCategory = 0;
+    private int category = 0;
+    private int scroll = 0;
+    private int leftTab = 0;
+
+    private int panelX;
+    private int panelY;
+    private int panelW;
+    private int panelH;
 
     public PulseVisualScreen() {
-        super(Text.literal("Pulse Visual"));
+        super(Text.literal("PULSE Visual"));
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void render(DrawContext ctx, int mouseX,
+                       int mouseY, float delta) {
 
-        // Обычный фон без размытия
-        context.fill(0, 0, width, height, 0xC0101520);
+        ctx.fill(0, 0, width, height, 0xB9000715);
 
-        int left = Math.max(12, (width - 520) / 2);
-        int top = Math.max(12, (height - 330) / 2);
-        int right = Math.min(width - 12, left + 520);
-        int bottom = Math.min(height - 12, top + 330);
+        panelW = Math.min(width - 20, 850);
+        panelH = Math.min(height - 20, 500);
 
-        // Основная панель
-        context.fill(left, top, right, bottom, PANEL);
-        context.fill(left, top, right, top + 3, BLUE);
+        panelX = (width - panelW) / 2;
+        panelY = (height - panelH) / 2;
 
-        // Заголовок
-        context.drawText(
-            textRenderer,
-            Text.literal("P  pulse Visual"),
-            left + 18,
-            top + 15,
-            0xFFFFFFFF,
-            true
-        );
+        int leftW = Math.min(205, panelW / 3);
+        int rightX = panelX + leftW + 10;
 
-        context.drawText(
-            textRenderer,
-            Text.literal("CLIENT MENU  •  1.0.0"),
-            left + 18,
-            top + 34,
-            0xFF8DA8C8,
-            false
-        );
+        // Main background
+        ctx.fill(panelX, panelY,
+            panelX + panelW, panelY + panelH, BG);
 
-        context.fill(
-            left + 12,
-            top + 56,
-            right - 12,
-            top + 57,
-            0xFF34445B
-        );
+        ctx.fill(panelX, panelY,
+            panelX + panelW, panelY + 3, BLUE);
 
-        // Категории
-        int catY = top + 70;
+        // Left panel
+        ctx.fill(panelX + 8, panelY + 10,
+            panelX + leftW, panelY + panelH - 10, PANEL);
 
-        for (int i = 0; i < CATEGORIES.length; i++) {
+        ctx.drawText(textRenderer,
+            "PULSE  /  MENU",
+            panelX + 18, panelY + 20, WHITE, true);
 
-            int y = catY + i * 34;
+        // Left tabs
+        drawButton(ctx, panelX + 14, panelY + 43,
+            78, 22, "Markers", leftTab == 0);
 
-            int color = i == selectedCategory
-                ? 0xFF174F91
-                : PANEL_LIGHT;
+        drawButton(ctx, panelX + 98, panelY + 43,
+            85, 22, "Settings", leftTab == 1);
 
-            context.fill(
-                left + 12,
-                y,
-                left + 142,
-                y + 27,
-                color
-            );
-
-            if (i == selectedCategory) {
-                context.fill(
-                    left + 12,
-                    y,
-                    left + 15,
-                    y + 27,
-                    BLUE
-                );
-            }
-
-            context.drawText(
-                textRenderer,
-                Text.literal(CATEGORIES[i]),
-                left + 23,
-                y + 9,
-                0xFFFFFFFF,
-                false
-            );
+        if (leftTab == 0) {
+            renderMarkers(ctx, panelX + 18, panelY + 80);
+        } else {
+            renderSettings(ctx, panelX + 18, panelY + 80);
         }
 
-        // Правая панель
-        int contentX = left + 160;
+        // Right panel
+        int rightW = panelX + panelW - rightX - 8;
 
-        context.drawText(
-            textRenderer,
-            Text.literal(CATEGORIES[selectedCategory]),
-            contentX,
-            top + 70,
-            0xFFFFFFFF,
-            true
-        );
+        ctx.fill(rightX, panelY + 10,
+            rightX + rightW, panelY + panelH - 10, PANEL);
 
-        context.drawText(
-            textRenderer,
-            Text.literal("Client-side visual settings"),
-            contentX,
-            top + 87,
-            0xFF91A6C0,
-            false
-        );
+        // Category tabs
+        int tabW = Math.max(48, (rightW - 20) / 3);
 
-        String[] entries = selectedCategory == 0
-            ? VISUALS
-            : categoryPreview(selectedCategory);
-
-        int colW = 164;
-
-        for (int i = 0; i < entries.length; i++) {
-
-            int col = i / 6;
-            int row = i % 6;
-
-            int x = contentX + col * (colW + 12);
-            int y = top + 112 + row * 31;
-
-            if (x + colW > right - 10 || y + 25 > bottom - 45) {
-                continue;
-            }
-
-            context.fill(
-                x,
-                y,
-                x + colW,
-                y + 25,
-                PANEL_LIGHT
-            );
-
-            context.drawText(
-                textRenderer,
-                Text.literal(entries[i]),
-                x + 8,
-                y + 8,
-                0xFFEAF2FF,
-                false
-            );
-
-            context.fill(
-                x + colW - 25,
-                y + 7,
-                x + colW - 8,
-                y + 18,
-                0xFF52647A
-            );
+        for (int i = 0; i < 3; i++) {
+            drawButton(ctx,
+                rightX + 10 + i * (tabW + 3),
+                panelY + 20,
+                tabW, 22,
+                CATEGORIES[i],
+                category == i);
         }
 
-        // Нижняя панель
-        context.fill(
-            left + 12,
-            bottom - 37,
-            right - 12,
-            bottom - 36,
-            0xFF34445B
-        );
+        // Second category row
+        for (int i = 3; i < CATEGORIES.length; i++) {
+            drawButton(ctx,
+                rightX + 10 + (i - 3) * (tabW + 3),
+                panelY + 46,
+                tabW, 22,
+                CATEGORIES[i],
+                category == i);
+        }
 
-        context.drawText(
-            textRenderer,
-            Text.literal("by: cattemahedragrief"),
-            left + 18,
-            bottom - 25,
-            0xFF79B5FF,
-            false
-        );
+        ctx.drawText(textRenderer,
+            CATEGORIES[category],
+            rightX + 12, panelY + 79,
+            WHITE, true);
+
+        ctx.drawText(textRenderer,
+            "Client settings",
+            rightX + 12, panelY + 92,
+            MUTED, false);
+
+        // Module list
+        String[] modules = MODULES[category];
+
+        int availableH = panelH - 145;
+        int rows = Math.max(1, availableH / 34);
+        int columns = 2;
+        int visible = rows * columns;
+
+        int start = Math.min(scroll,
+            Math.max(0, modules.length - visible));
+
+        int itemW = (rightW - 30) / 2;
+
+        for (int i = start;
+             i < Math.min(modules.length, start + visible);
+             i++) {
+
+            int index = i - start;
+            int col = index / rows;
+            int row = index % rows;
+
+            int x = rightX + 10 + col * (itemW + 6);
+            int y = panelY + 112 + row * 34;
+
+            boolean enabled = PulseConfig.enabled(
+                CATEGORIES[category] + "." + modules[i]
+            );
+
+            ctx.fill(x, y, x + itemW, y + 28, ITEM);
+
+            ctx.drawText(textRenderer,
+                modules[i],
+                x + 8, y + 10, WHITE, false);
+
+            drawToggle(ctx,
+                x + itemW - 31, y + 7, enabled);
+        }
+
+        // Footer
+        ctx.drawText(textRenderer,
+            "by: cattemahedragrief",
+            panelX + 15,
+            panelY + panelH - 20,
+            BLUE, false);
 
         String server = "d1.volte.cloud:25597";
-
-        int serverWidth = textRenderer.getWidth(server);
-
-        context.drawText(
-            textRenderer,
-            Text.literal(server),
-            right - serverWidth - 18,
-            bottom - 25,
-            0xFF79B5FF,
-            false
-        );
+        ctx.drawText(textRenderer,
+            server,
+            panelX + panelW - textRenderer.getWidth(server) - 15,
+            panelY + panelH - 20,
+            BLUE, false);
     }
 
-    private String[] categoryPreview(int category) {
+    private void renderMarkers(DrawContext ctx, int x, int y) {
+        ctx.drawText(textRenderer,
+            "Marker list",
+            x, y, WHITE, true);
 
-        return switch (category) {
+        for (int i = 0; i < 3; i++) {
+            int yy = y + 24 + i * 42;
 
-            case 1 -> new String[]{
-                "Watermark",
-                "Armor HUD",
-                "Inventory HUD",
-                "Potions",
-                "Target HUD",
-                "Keystrokes",
-                "Coordinates",
-                "Hit Counter",
-                "Hotkeys",
-                "Totem Bar"
-            };
+            ctx.fill(x, yy, x + 155, yy + 34, ITEM);
 
-            case 2 -> new String[]{
-                "Optimization",
-                "Zoom",
-                "Free Look",
-                "Item Scroller",
-                "Keybind Manager",
-                "Command Safe"
-            };
+            ctx.drawText(textRenderer,
+                "◆  Marker " + (i + 1),
+                x + 8, yy + 7, WHITE, false);
 
-            case 3 -> new String[]{
-                "Emotes",
-                "Capes",
-                "Phrases",
-                "Graffiti"
-            };
+            ctx.drawText(textRenderer,
+                "Saved location",
+                x + 8, yy + 19, MUTED, false);
+        }
 
-            case 4 -> new String[]{
-                "Custom Sounds",
-                "Hit Sound",
-                "Block Sounds",
-                "Death Sound"
-            };
+        ctx.drawText(textRenderer,
+            "Marker preview",
+            x, y + 160, MUTED, false);
+    }
 
-            default -> new String[]{
-                "Swing Animation",
-                "Viewmodel",
-                "Grip",
-                "Chat Animation",
-                "Tab Animation",
-                "Hotbar Animation"
-            };
-        };
+    private void renderSettings(DrawContext ctx, int x, int y) {
+        ctx.drawText(textRenderer,
+            "PULSE SETTINGS",
+            x, y, WHITE, true);
+
+        ctx.drawText(textRenderer,
+            "Version: 1.0.0",
+            x, y + 28, MUTED, false);
+
+        ctx.drawText(textRenderer,
+            "Minecraft: 1.21.11",
+            x, y + 46, MUTED, false);
+
+        ctx.drawText(textRenderer,
+            "Menu key: RIGHT SHIFT",
+            x, y + 64, MUTED, false);
+
+        ctx.drawText(textRenderer,
+            "Config: pulse-visual",
+            x, y + 82, MUTED, false);
+    }
+
+    private void drawButton(DrawContext ctx,
+                            int x, int y,
+                            int w, int h,
+                            String label,
+                            boolean selected) {
+
+        ctx.fill(x, y, x + w, y + h,
+            selected ? 0xFF155C91 : ITEM);
+
+        if (selected) {
+            ctx.fill(x, y, x + 2, y + h, BLUE);
+        }
+
+        int textW = textRenderer.getWidth(label);
+
+        ctx.drawText(textRenderer,
+            label,
+            x + (w - textW) / 2,
+            y + 7,
+            WHITE, false);
+    }
+
+    private void drawToggle(DrawContext ctx,
+                            int x, int y,
+                            boolean enabled) {
+
+        int color = enabled ? BLUE : 0xFF53647A;
+
+        ctx.fill(x, y, x + 27, y + 14, color);
+
+        int knobX = enabled ? x + 16 : x + 2;
+
+        ctx.fill(knobX, y + 2,
+            knobX + 10, y + 12, WHITE);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX,
+                                double mouseY,
+                                int button) {
+
+        if (button != 0) return super.mouseClicked(
+            mouseX, mouseY, button);
+
+        int leftW = Math.min(205, panelW / 3);
+        int rightX = panelX + leftW + 10;
+
+        // Left tabs
+        if (mouseY >= panelY + 43 &&
+            mouseY <= panelY + 65) {
+
+            if (mouseX >= panelX + 14 &&
+                mouseX <= panelX + 92) {
+                leftTab = 0;
+                return true;
+            }
+
+            if (mouseX >= panelX + 98 &&
+                mouseX <= panelX + 183) {
+                leftTab = 1;
+                return true;
+            }
+        }
+
+        int rightW = panelX + panelW - rightX - 8;
+        int tabW = Math.max(48, (rightW - 20) / 3);
+
+        // Category tabs
+        for (int i = 0; i < 6; i++) {
+            int row = i / 3;
+            int col = i % 3;
+
+            int x = rightX + 10 + col * (tabW + 3);
+            int y = panelY + 20 + row * 26;
+
+            if (mouseX >= x && mouseX <= x + tabW &&
+                mouseY >= y && mouseY <= y + 22) {
+                category = i;
+                scroll = 0;
+                return true;
+            }
+        }
+
+        // Module switches
+        int availableH = panelH - 145;
+        int rows = Math.max(1, availableH / 34);
+        int visible = rows * 2;
+        int itemW = (rightW - 30) / 2;
+
+        String[] modules = MODULES[category];
+
+        int start = Math.min(scroll,
+            Math.max(0, modules.length - visible));
+
+        for (int i = start;
+             i < Math.min(modules.length, start + visible);
+             i++) {
+
+            int index = i - start;
+            int col = index / rows;
+            int row = index % rows;
+
+            int x = rightX + 10 + col * (itemW + 6);
+            int y = panelY + 112 + row * 34;
+
+            if (mouseX >= x && mouseX <= x + itemW &&
+                mouseY >= y && mouseY <= y + 28) {
+
+                String id = CATEGORIES[category] +
+                    "." + modules[i];
+
+                PulseConfig.setEnabled(
+                    id, !PulseConfig.enabled(id));
+
+                return true;
+            }
+        }
+
+        return true;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX,
+                                 double mouseY,
+                                 double horizontal,
+                                 double vertical) {
+
+        int availableH = panelH - 145;
+        int rows = Math.max(1, availableH / 34);
+        int visible = rows * 2;
+
+        int max = Math.max(0,
+            MODULES[category].length - visible);
+
+        scroll = Math.max(0,
+            Math.min(max, scroll + (vertical < 0 ? 2 : -2)));
+
+        return true;
     }
 
     @Override
