@@ -9,11 +9,10 @@ import org.lwjgl.glfw.GLFW;
 
 public final class PulseVisualClient implements ClientModInitializer {
 
-    private static KeyBinding openMenu;
+    private KeyBinding openMenu;
 
     @Override
     public void onInitializeClient() {
-
         System.out.println("[PULSE VISUAL] Client initialized!");
 
         PulseConfig.load();
@@ -28,20 +27,15 @@ public final class PulseVisualClient implements ClientModInitializer {
         );
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-
-            if (client.player == null) {
-                return;
-            }
-
             while (openMenu.wasPressed()) {
-
-                if (client.currentScreen instanceof PulseScreen) {
-                    client.setScreen(null);
-                } else {
-                    client.setScreen(new PulseScreen());
+                if (client.player != null) {
+                    client.setScreen(
+                        client.currentScreen instanceof PulseVisualScreen
+                            ? null
+                            : new PulseVisualScreen()
+                    );
+                    System.out.println("[PULSE VISUAL] Menu key pressed!");
                 }
-
-                System.out.println("[PULSE VISUAL] Menu key pressed!");
             }
         });
     }
